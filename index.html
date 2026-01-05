@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>UPI Payment - Invoice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f4f4;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+.container{
+  background:#fff;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 0 20px rgba(0,0,0,0.1);
+  width:100%;
+  max-width:400px;
+  text-align:center;
+}
+h2{
+  margin-bottom:15px;
+  color:#2e7d32;
+}
+input{
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  font-size:16px;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+.product-btn{
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  font-size:16px;
+  color:#fff;
+  background:#2e7d32;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.3s;
+}
+.product-btn:hover{
+  background:#1b5e20;
+}
+#thank{
+  display:none;
+  text-align:left;
+  margin-top:20px;
+  padding:15px;
+  border:1px solid #2e7d32;
+  border-radius:8px;
+  background:#f0fff0;
+}
+#invoiceBtn{
+  margin-top:15px;
+  padding:10px 15px;
+  background:#2e7d32;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+#invoiceBtn:hover{
+  background:#1b5e20;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>UPI से भुगतान करें</h2>
+
+<input type="text" id="name" placeholder="अपना नाम लिखें">
+
+<!-- Products -->
+<button class="product-btn" onclick="payNow('Product A', 53960)">Product A - ₹53,960</button>
+<button class="product-btn" onclick="payNow('Product B', 29999)">Product B - ₹29,999</button>
+<button class="product-btn" onclick="payNow('Product C', 15999)">Product C - ₹15,999</button>
+
+<!-- Thank You + Invoice Section -->
+<div id="thank">
+  <h3>धन्यवाद!</h3>
+  <p id="orderText"></p>
+  <button id="invoiceBtn" onclick="downloadInvoice()">Download Invoice</button>
+</div>
+
+</div>
+
+<script>
+// 🔒 अपना UPI ID डालें
+var upiId = "6376507216@pthdfc";
+
+function payNow(productName, amount){
+  var name = document.getElementById("name").value;
+  if(name === ""){
+    alert("कृपया अपना नाम दर्ज करें");
+    return;
+  }
+
+  // Generate order ID
+  var orderId = 'ORD' + Math.floor(100000 + Math.random()*900000);
+
+  // Prepare UPI link
+  var upiURL = "upi://pay?pa=" + upiId +
+               "&pn=" + encodeURIComponent(name + " - " + productName) +
+               "&am=" + amount +
+               "&cu=INR";
+
+  // Open UPI App
+  window.location.href = upiURL;
+
+  // Show Thank You section
+  setTimeout(function(){
+    document.getElementById("thank").style.display="block";
+    document.getElementById("orderText").innerHTML = 
+      "<b>Customer:</b> " + name + "<br>" +
+      "<b>Product:</b> " + productName + "<br>" +
+      "<b>Amount:</b> ₹" + amount + "<br>" +
+      "<b>Order ID:</b> " + orderId;
+  }, 1000); 
+}
+
+// Download Invoice as simple text file
+function downloadInvoice(){
+  var invoiceText = document.getElementById("orderText").innerText;
+  var blob = new Blob([invoiceText], { type: "text/plain" });
+  var link = document.createElement("a");
+  link.href = window.URL.createObjectURL(blob);
+  link.download = "Invoice.txt";
+  link.click();
+}
+</script>
+
+</body>
+</html>
